@@ -65,7 +65,7 @@ Build:
 
 Run `NetProof.exe` and approve the UAC prompt. Then:
 
-1. Select an application window in the left list. **Auto-include linked services / local proxies** is enabled by default: if a running Windows service is installed in the same product folder (for example a desktop GUI whose networking runs in a service-managed core process), its process tree is added to the audited scope; if the selected tree contacts a loopback TCP listener owned by another process (for example a local HTTP/SOCKS proxy on `127.0.0.1:7897`), that forwarder tree is added dynamically. Included roots are shown in the selection/status area and the report's `target.includedRoots`. For services installed elsewhere, tick **Show background processes / services**, refresh if needed, and select that executable instead.
+1. Select an application window in the left list. The list refreshes automatically every 3 seconds: processes that exit disappear, and newly started processes become selectable without restarting NetProof or pressing **Refresh**; the current selection is kept while that target is still running. **Auto-include linked services / local proxies** is enabled by default: if a running Windows service is installed in the same product folder (for example a desktop GUI whose networking runs in a service-managed core process), its process tree is added to the audited scope; if the selected tree contacts a loopback TCP listener owned by another process (for example a local HTTP/SOCKS proxy on `127.0.0.1:7897`), that forwarder tree is added dynamically. Included roots are shown in the selection/status area and the report's `target.includedRoots`. For services installed elsewhere, tick **Show background processes / services** and select that executable instead; the background list updates automatically too.
 2. Press **Start monitoring**.
 3. Exercise the sensitive workflow in the target application. Pre-existing TCP connections appear immediately as `Existing TCP` rows in Observed activity and are included in the TCP ACTIVITY total and status line before any new packet is observed.
 4. Press **Stop monitoring**.
@@ -132,11 +132,11 @@ dotnet build NetProof.sln -c Release
 .\tests\NetProof.Tests\bin\Release\net48\NetProof.Tests.exe
 ```
 
-To produce the lightweight distributable folder and zip:
+To produce the lightweight distributable folder and zip (`<version>` comes from `Directory.Build.props`):
 
 ```powershell
-dotnet publish src/NetProof.App/NetProof.App.csproj -c Release -p:DebugType=None -p:DebugSymbols=false -o dist/NetProof-net48
-Compress-Archive -Path dist/NetProof-net48/* -DestinationPath dist/NetProof-net48-win-x64.zip -Force
+dotnet publish src/NetProof.App/NetProof.App.csproj -c Release -p:DebugType=None -p:DebugSymbols=false -o dist/NetProof-net48-<version>
+Compress-Archive -Path dist/NetProof-net48-<version>/* -DestinationPath dist/NetProof-net48-<version>-win-x64.zip -Force
 ```
 
 The normal test suite covers process-tree resolution, live child tracking, late attribution and PID reuse, ETW payload decoding including wire-order ports, evidence bounds, verdict logic, JSON report writing, Win32 process enumeration, linked-service discovery, loopback TCP listener owner resolution, the pre-existing TCP connection baseline snapshot, and the native ETW session counter query.
