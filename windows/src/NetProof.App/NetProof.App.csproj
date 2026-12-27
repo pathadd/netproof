@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>NetProof.App</RootNamespace>
+    <AssemblyName>NetProof</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.5.4</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NetProof.Core\NetProof.Core.csproj" />
+  </ItemGroup>
+</Project>

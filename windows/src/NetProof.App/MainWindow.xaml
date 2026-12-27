@@ -1,0 +1,281 @@
+<Window x:Class="NetProof.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NetProof - Local Process Network Auditor"
+        Width="980" Height="650" MinWidth="940" MinHeight="590"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBackground}"
+        Foreground="{StaticResource Ink}"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        Closing="WindowClosing">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Background="#0F172A" Padding="18,11">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="NETPROOF" FontSize="10" FontWeight="Bold" Foreground="#5EEAD4" />
+                    <TextBlock Text="Local process network auditor" FontSize="19" FontWeight="SemiBold"
+                               Foreground="White" Margin="0,1,0,0" />
+                    <TextBlock Text="Independent, passive evidence of outbound network activity for a selected process tree."
+                               FontSize="11" Foreground="#94A3B8" Margin="0,2,0,0" />
+                </StackPanel>
+                <Border x:Name="HeaderStatusBadge" Grid.Column="1" VerticalAlignment="Center"
+                        Background="#1E293B" BorderBrush="#334155" BorderThickness="1"
+                        CornerRadius="15" Padding="11,6">
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse x:Name="HeaderStatusDot" Width="7" Height="7" Fill="#94A3B8"
+                                 Margin="0,0,6,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="HeaderStatusText" Text="INITIALIZING" Foreground="#E2E8F0"
+                                   FontSize="10" FontWeight="Bold" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="14,11,14,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="1. Select a process tree" FontSize="14" FontWeight="SemiBold" />
+                            <TextBlock Text="Visible applications, or all processes when enabled."
+                                       FontSize="11" Foreground="{StaticResource MutedInk}" Margin="0,2,0,0" />
+                            <CheckBox x:Name="ShowBackgroundCheckBox" Content="Show background processes / services"
+                                      FontSize="10" Foreground="{StaticResource MutedInk}" Margin="0,4,0,0"
+                                      ToolTip="Show processes without a visible window in the selection list."
+                                      Checked="ProcessScopeChanged" Unchecked="ProcessScopeChanged" />
+                            <CheckBox x:Name="IncludeLinkedServicesCheckBox" Content="Auto-include linked services / local proxies"
+                                      FontSize="10" Foreground="{StaticResource MutedInk}" Margin="0,3,0,0" IsChecked="True"
+                                      ToolTip="Include a linked Windows service in the same product folder and follow loopback TCP listeners contacted by the audited tree (such as a local proxy). Included roots are disclosed in the report."
+                                      Checked="LinkedServicesOptionChanged" Unchecked="LinkedServicesOptionChanged" />
+                        </StackPanel>
+                        <Button x:Name="RefreshButton" Grid.Column="1" Content="Refresh"
+                                Style="{StaticResource GhostButton}" VerticalAlignment="Top"
+                                Click="RefreshClicked" />
+                    </Grid>
+
+                    <ListView x:Name="TargetList" Grid.Row="1" Margin="0,8,0,0"
+                              BorderThickness="0" Background="Transparent" FontSize="11"
+                              SelectionMode="Single"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                              SelectionChanged="TargetSelectionChanged">
+                        <ListView.Resources>
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#CCFBF1" />
+                            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#0F172A" />
+                            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="#E2E8F0" />
+                            <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="#0F172A" />
+                        </ListView.Resources>
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="{x:Type ListViewItem}">
+                                <Setter Property="Padding" Value="4,5" />
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                                <Setter Property="BorderThickness" Value="0" />
+                                <Setter Property="ToolTip" Value="{Binding WindowTitle}" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.View>
+                            <GridView AllowsColumnReorder="False">
+                                <GridViewColumn Header="PROCESS" Width="140" DisplayMemberBinding="{Binding ProcessName}" />
+                                <GridViewColumn Header="PID" Width="44" DisplayMemberBinding="{Binding ProcessId}" />
+                                <GridViewColumn Header="WINDOW" Width="126" DisplayMemberBinding="{Binding WindowTitle}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
+
+                    <StackPanel Grid.Row="2" Margin="0,8,0,0">
+                        <TextBlock x:Name="SelectionSummaryText" Text="Select an application or service."
+                                   FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource Ink}"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="The chosen process, its descendants, and auto-included linked service / local proxy trees are audited. Other processes stay out of scope."
+                                   FontSize="10" Foreground="{StaticResource MutedInk}" Margin="0,3,0,0"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Live evidence" FontSize="14" FontWeight="SemiBold" />
+                                <TextBlock x:Name="MonitorStateText" Text="Idle. Select a process tree to begin."
+                                           FontSize="11" Foreground="{StaticResource MutedInk}" Margin="0,2,0,0"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                            <Border x:Name="VerdictBadge" Grid.Column="1" VerticalAlignment="Center"
+                                    Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1"
+                                    CornerRadius="14" Padding="11,5">
+                                <TextBlock x:Name="VerdictBadgeText" Text="READY" FontSize="10" FontWeight="Bold"
+                                           Foreground="{StaticResource MutedInk}" />
+                            </Border>
+                        </Grid>
+
+                        <UniformGrid Columns="5" Margin="0,9,0,0">
+                            <Border Background="{StaticResource SoftPanel}" CornerRadius="8" Padding="8,6" Margin="0,0,4,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="DurationText" Text="00:00:00" Style="{StaticResource MetricValue}" />
+                                    <TextBlock Text="DURATION" Style="{StaticResource MetricLabel}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{StaticResource SoftPanel}" CornerRadius="8" Padding="8,6" Margin="0,0,4,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="ProcessesText" Text="0 / 0" Style="{StaticResource MetricValue}" />
+                                    <TextBlock Text="ACTIVE / TRACKED" Style="{StaticResource MetricLabel}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{StaticResource SoftPanel}" CornerRadius="8" Padding="8,6" Margin="0,0,4,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="TcpText" Text="0" Style="{StaticResource MetricValue}" />
+                                    <TextBlock Text="TCP ACTIVITY" Style="{StaticResource MetricLabel}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{StaticResource SoftPanel}" CornerRadius="8" Padding="8,6" Margin="0,0,4,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="UdpText" Text="0" Style="{StaticResource MetricValue}" />
+                                    <TextBlock Text="UDP SENDS" Style="{StaticResource MetricLabel}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{StaticResource SoftPanel}" CornerRadius="8" Padding="8,6">
+                                <StackPanel>
+                                    <TextBlock x:Name="DnsText" Text="0" Style="{StaticResource MetricValue}" />
+                                    <TextBlock Text="DNS QUERIES" Style="{StaticResource MetricLabel}" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+
+                        <TextBlock x:Name="SummaryNoteText"
+                                   Text="Loopback events: 0  |  Detailed events dropped: 0  |  Events lost: 0"
+                                   FontSize="10" Foreground="{StaticResource MutedInk}" Margin="0,8,0,0"
+                                   TextWrapping="Wrap" />
+                        <TextBlock x:Name="TargetHashText" Text="Target SHA-256: pending"
+                                   FontFamily="Consolas" FontSize="10" Foreground="{StaticResource MutedInk}"
+                                   Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                </Border>
+
+                <Border x:Name="StatusBanner" Grid.Row="1" Margin="0,8,0,0"
+                        Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1"
+                        CornerRadius="9" Padding="10,7">
+                    <TextBlock x:Name="BannerText" Text="Ready. Choose a process tree and start monitoring."
+                               Foreground="#065F46" FontSize="11" TextWrapping="Wrap" />
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,8,0,0" Padding="0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Border BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="14,9">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Observed activity" FontSize="13" FontWeight="SemiBold" />
+                                <TextBlock x:Name="EventCountText" Grid.Column="1" Text="0 events"
+                                           FontSize="11" Foreground="{StaticResource MutedInk}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <Grid Grid.Row="1">
+                            <ListView x:Name="EventsList" Margin="6,2,6,6" FontSize="11"
+                                      BorderThickness="0" Background="Transparent"
+                                      IsHitTestVisible="True" SelectionMode="Extended"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListView.Resources>
+                                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="#E2E8F0" />
+                                    <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="#0F172A" />
+                                </ListView.Resources>
+                                <ListView.ItemContainerStyle>
+                                    <Style TargetType="{x:Type ListViewItem}">
+                                        <Setter Property="Padding" Value="4,4" />
+                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                        <Setter Property="Foreground" Value="{StaticResource Ink}" />
+                                        <Setter Property="BorderThickness" Value="0" />
+                                    </Style>
+                                </ListView.ItemContainerStyle>
+                                <ListView.View>
+                                    <GridView AllowsColumnReorder="False">
+                                        <GridViewColumn Header="TIME (UTC)" Width="74" DisplayMemberBinding="{Binding TimestampUtc, StringFormat=HH:mm:ss}" />
+                                        <GridViewColumn Header="TYPE" Width="80" DisplayMemberBinding="{Binding DisplayKind}" />
+                                        <GridViewColumn Header="PROCESS" Width="120" DisplayMemberBinding="{Binding ProcessName}" />
+                                        <GridViewColumn Header="DESTINATION / QUERY" Width="280" DisplayMemberBinding="{Binding DisplayTarget}" />
+                                    </GridView>
+                                </ListView.View>
+                            </ListView>
+                            <TextBlock x:Name="EmptyEventsText"
+                                       Text="No network requests observed in the selected process tree."
+                                       Foreground="{StaticResource SubtleInk}" FontSize="12"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       TextAlignment="Center" TextWrapping="Wrap" Margin="24"
+                                       IsHitTestVisible="False" />
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="2" Margin="14,10,14,12" Background="#FFFFFF"
+                BorderBrush="{StaticResource CardBorder}" BorderThickness="1"
+                CornerRadius="12" Padding="12,7">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="Passive observation only" FontSize="11" FontWeight="SemiBold" />
+                    <TextBlock x:Name="FooterNoteText"
+                               Text="NetProof listens to Windows ETW events. It never blocks, modifies, or sends network traffic."
+                               FontSize="10" Foreground="{StaticResource MutedInk}" Margin="0,1,0,0" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="StartButton" Content="Start monitoring" Style="{StaticResource PrimaryButton}"
+                            Click="StartClicked" Margin="0,0,8,0" />
+                    <Button x:Name="StopButton" Content="Stop monitoring" Style="{StaticResource StopButton}"
+                            Click="StopClicked" Margin="0,0,8,0" IsEnabled="False" />
+                    <Button x:Name="SaveButton" Content="Save report..." Style="{StaticResource SecondaryButton}"
+                            Click="SaveClicked" IsEnabled="False" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
