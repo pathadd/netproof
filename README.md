@@ -2,6 +2,8 @@
 
 **Open-source, local-only process network auditor for Windows and macOS.**
 
+![NetProof for Windows GUI](windows/netproof_pic.png)
+
 NetProof produces local, independently reviewable evidence about the TCP, UDP, DNS, and loopback activity of a selected process tree and any disclosed, automatically included service or local proxy roots during a chosen monitoring window. It is a standalone, passive tool with no telemetry, no auto-update, and no network functionality of its own.
 
 - **Windows:** passive ETW implementation with a WPF desktop app, CLI, and self-contained test runner under [`windows/`](windows/README.md).
