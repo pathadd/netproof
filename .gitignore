@@ -9,3 +9,8 @@ dist/
 TestResults/
 *.binlog
 release/
+.build/
+.swiftpm/
+swiftpm/
+.DS_Store
+*.swp
