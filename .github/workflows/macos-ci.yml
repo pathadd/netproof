@@ -35,4 +35,4 @@ jobs:
           python3 -m py_compile scripts/integration_target.py scripts/integration_proxy.py scripts/run_integration.py
 
       - name: Package GUI app (ad-hoc signed for CI smoke)
-        run: scripts/build-gui-app.sh
+        run: bash scripts/build-gui-app.sh
