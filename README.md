@@ -1,6 +1,6 @@
 # NetProof
 
-**Open-source, local-only process network auditor. The Windows implementation is available here; macOS implementation work is planned.**
+**Open-source, local-only process network auditor. The Windows implementation is available here; the separate macOS version is source-only and its directory is reserved for import.**
 
 NetProof produces local, independently reviewable evidence about the external and local TCP, UDP, DNS, and loopback activity of a selected process tree and any disclosed, automatically included service or local proxy roots during a chosen monitoring window. It is a standalone, passive tool with no telemetry, no auto-update, and no network functionality of its own.
 
@@ -17,7 +17,7 @@ NetProof produces local, independently reviewable evidence about the external an
 ## Repository layout
 
 - `windows/` - complete Windows implementation: .NET Framework 4.8 ETW monitoring core, WPF desktop application, CLI, and self-contained test runner. Details: [windows/README.md](windows/README.md).
-- `macos/` - planned source-only macOS work area. The macOS implementation has not been imported or published yet; only status notes are present. Details: [macos/README.md](macos/README.md).
+- `macos/` - source-only directory reserved for the separate macOS version. The macOS source tree has not been imported into this repository yet; only a status note is present here. Details: [macos/README.md](macos/README.md).
 - `release/` - local staging directory for downloadable Windows release assets. It is ignored by git; published binaries belong in GitHub Releases.
 
 ## Windows: download and run
@@ -36,9 +36,9 @@ Requirements:
 
 The Windows release package is about 3.08 MB zipped and 8.23 MB extracted. It is a portable ZIP; no installer or Microsoft Store submission is required.
 
-## macOS: planned, source only
+## macOS: source-only directory reserved
 
-No macOS implementation or binary is published yet. The `macos/` directory currently contains only status notes; when the source is available it will be distributed as source only, to be built on macOS with the native toolchain, with no prebuilt or signed macOS binary in this repository. See [macos/README.md](macos/README.md).
+A separate macOS version exists and is distributed as source code only. Its source tree has not been imported into this repository yet; `macos/` is reserved for it so the Windows and macOS distributions stay separated. When available here, it is to be built on macOS with the native toolchain. No prebuilt, signed, or notarized macOS binary is published in this repository. See [macos/README.md](macos/README.md).
 
 ## Build Windows from source
 
