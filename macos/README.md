@@ -69,7 +69,7 @@ Requirements: macOS 14 or later, Xcode Command Line Tools or Xcode with Swift 5.
 ```sh
 swift build -c release
 # or
-scripts/build.sh
+bash scripts/build.sh
 ```
 
 Products:
@@ -107,16 +107,16 @@ The GUI is a compact single window with process selection, Start/Stop, live stat
 The GUI never opens BPF itself. It talks to the root `netproofd` helper over a controlled Mach XPC protocol (`NetProofHelperProtocol`) installed as a launch daemon:
 
 ```sh
-scripts/build.sh                 # as your normal user
-scripts/build-gui-app.sh         # optional app bundle in dist/NetProof.app
-sudo scripts/install-helper.sh   # installs /usr/local/bin/netproof, /usr/local/libexec/netproofd, launch daemon
+bash scripts/build.sh           # as your normal user
+bash scripts/build-gui-app.sh   # optional app bundle in dist/NetProof.app
+sudo bash scripts/install-helper.sh   # installs /usr/local/bin/netproof, /usr/local/libexec/netproofd, launch daemon
 open dist/NetProof.app
 ```
 
 `netproofd` refuses to run unless effective UID is 0. To remove it:
 
 ```sh
-sudo scripts/uninstall-helper.sh
+sudo bash scripts/uninstall-helper.sh
 ```
 
 The helper exports only ping, process listing, monitor start/stop, and snapshot retrieval. It does not accept shell commands or arbitrary file paths. The open-buildable helper is intended for trusted local single-user workstations; see [SECURITY.md](../SECURITY.md) for the local-client trust caveat and hardening advice.
