@@ -1,0 +1,173 @@
+{
+  "events": [
+    {
+      "destinationAddress": "127.0.0.1",
+      "destinationPort": 50631,
+      "dnsQueryType": null,
+      "domainName": null,
+      "ipVersion": 4,
+      "isLoopback": true,
+      "kind": "tcpConnect",
+      "payloadBytes": 0,
+      "processId": 13454,
+      "processName": "Python",
+      "rpcEndpoint": null,
+      "rpcInterfaceUuid": null,
+      "rpcNetworkAddress": null,
+      "rpcOpNumber": null,
+      "rpcProtocol": null,
+      "sourcePort": 50632,
+      "timestampUtc": "2026-12-27T05:31:34.769Z"
+    },
+    {
+      "destinationAddress": "127.0.0.1",
+      "destinationPort": 50631,
+      "dnsQueryType": null,
+      "domainName": null,
+      "ipVersion": 4,
+      "isLoopback": true,
+      "kind": "tcpDataSent",
+      "payloadBytes": 500,
+      "processId": 13454,
+      "processName": "Python",
+      "rpcEndpoint": null,
+      "rpcInterfaceUuid": null,
+      "rpcNetworkAddress": null,
+      "rpcOpNumber": null,
+      "rpcProtocol": null,
+      "sourcePort": 50632,
+      "timestampUtc": "2026-12-27T05:31:34.769Z"
+    },
+    {
+      "destinationAddress": "127.0.0.1",
+      "destinationPort": 50632,
+      "dnsQueryType": null,
+      "domainName": null,
+      "ipVersion": 4,
+      "isLoopback": true,
+      "kind": "tcpDataSent",
+      "payloadBytes": 2,
+      "processId": 13454,
+      "processName": "Python",
+      "rpcEndpoint": null,
+      "rpcInterfaceUuid": null,
+      "rpcNetworkAddress": null,
+      "rpcOpNumber": null,
+      "rpcProtocol": null,
+      "sourcePort": 50631,
+      "timestampUtc": "2026-12-27T05:31:35.073Z"
+    },
+    {
+      "destinationAddress": "127.0.0.1",
+      "destinationPort": 53,
+      "dnsQueryType": "A",
+      "domainName": "mixed.example",
+      "ipVersion": 4,
+      "isLoopback": true,
+      "kind": "dnsQuery",
+      "payloadBytes": 31,
+      "processId": 13454,
+      "processName": "Python",
+      "rpcEndpoint": null,
+      "rpcInterfaceUuid": null,
+      "rpcNetworkAddress": null,
+      "rpcOpNumber": null,
+      "rpcProtocol": null,
+      "sourcePort": 60629,
+      "timestampUtc": "2026-12-27T05:31:35.073Z"
+    }
+  ],
+  "existingConnections": [],
+  "generatedAtUtc": "2026-12-27T05:31:37.044Z",
+  "limitations": [
+    "Open-buildable macOS mode observes traffic with libpcap/BPF and attributes sockets with libproc/sysctl. A short-lived socket can close before it is attributed; this race is disclosed and is not a claim of kernel-level completeness.",
+    "Child process discovery and socket attribution use periodic polling, so very short-lived processes or sockets may be missed between polls.",
+    "RPC/XPC/UNIX-domain socket calls are not observable in open-buildable BPF mode. Endpoint Security UIPC/XPC requires Apple-granted entitlements; rpcClientCalls remains zero and no rpcCall events are emitted.",
+    "Mach ports, shared memory, and other non-RPC local IPC are not observed.",
+    "Embedded WKWebView traffic is issued by Apple's out-of-process com.apple.WebKit.Networking service, not by the app process itself. NetProof maps that service to the target app via open WebKit data paths for the app's bundle identifier and includes it in includedRoots with reason webkitNetworking, counting its traffic as the target's network behavior. If the mapping is unavailable (for example a missing bundle identifier, an ephemeral WebKit data store, or a process that exits before mapping), WKWebView traffic may be missed.",
+    "DNS queries are decoded on a best-effort basis from outbound UDP port 53/5353 payloads after socket attribution. UDP datagrams from tracked processes to DNS ports remain counted as transport activity even when the DNS payload is not decoded or is malformed; DNS over TCP/HTTPS/TLS and DNS responses are not decoded as dnsQuery events, and unattributed DNS datagrams are ignored with other unattributed packets.",
+    "A loopback forwarder admitted to the audit scope has all of its subsequent traffic counted, including traffic serving unrelated clients, because per-client flow isolation is unavailable in this mode. Historical connections belonging to the proxy are not added to the target baseline.",
+    "Only interfaces enumerated by the open-buildable capture provider are observed. Packets that cannot be attributed to a tracked process are ignored; encrypted or tunneled payloads are not decoded beyond their outer transport.",
+    "The audit covers only the monitoring window and the disclosed target scope. Kernel compromise, hardware side channels, and behavior outside that scope are out of scope."
+  ],
+  "monitoring": {
+    "durationMilliseconds": 3007,
+    "error": null,
+    "eventsLost": 0,
+    "rootExitedBeforeStop": true,
+    "startedAtUtc": "2026-12-27T05:31:34.036Z",
+    "stoppedAtUtc": "2026-12-27T05:31:37.044Z"
+  },
+  "schemaVersion": 4,
+  "summary": {
+    "detailedEventsDropped": 1,
+    "detailedEventsRecorded": 4,
+    "dnsQueryRequests": 1,
+    "eventsLost": 0,
+    "loopbackEvents": 5,
+    "loopbackTcpAttempts": 1,
+    "loopbackTcpSends": 2,
+    "loopbackUdpDatagrams": 2,
+    "outboundTcpAttempts": 1,
+    "outboundTcpSends": 2,
+    "outboundUdpDatagrams": 2,
+    "parseFailures": 0,
+    "preExistingTcpConnections": 0,
+    "rpcClientCalls": 0,
+    "totalObservedRequests": 5,
+    "unattributedEventsDropped": 0
+  },
+  "target": {
+    "includedRoots": [
+      {
+        "executablePath": "/bin/bash",
+        "processId": 13453,
+        "processName": "bash",
+        "reason": "root"
+      }
+    ],
+    "processes": [
+      {
+        "executablePath": "/bin/bash",
+        "firstSeenAtUtc": "2026-12-27T05:31:34.046Z",
+        "isRoot": true,
+        "parentProcessId": 13423,
+        "processId": 13453,
+        "processName": "bash",
+        "uid": 501
+      },
+      {
+        "executablePath": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python",
+        "firstSeenAtUtc": "2026-12-27T05:31:34.047Z",
+        "isRoot": false,
+        "parentProcessId": 13453,
+        "processId": 13454,
+        "processName": "Python",
+        "uid": 501
+      },
+      {
+        "executablePath": "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/Resources/Python.app/Contents/MacOS/Python",
+        "firstSeenAtUtc": "2026-12-27T05:31:35.385Z",
+        "isRoot": false,
+        "parentProcessId": 13454,
+        "processId": 13457,
+        "processName": "Python",
+        "uid": 501
+      }
+    ],
+    "rootExecutablePath": "/bin/bash",
+    "rootExecutableSha256": "e0236611691e8bca51b778405812219ff7b64b52057c12538f298dfcdab81e39",
+    "rootProcessId": 13453,
+    "rootProcessName": "bash"
+  },
+  "tool": {
+    "engine": "macOS open-buildable BPF/libpcap + libproc/sysctl",
+    "name": "NetProof",
+    "reportSchemaVersion": "4.0",
+    "version": "0.4.0"
+  },
+  "verdict": {
+    "code": "NETWORK_REQUESTS_OBSERVED",
+    "statement": "Network requests were observed from the audited process scope during the monitoring window: TCP attempts 1, TCP data sends 2, UDP datagrams 2, DNS queries 1, pre-existing TCP connections 0, loopback events 5, RPC calls 0, total observed requests 5."
+  }
+}
