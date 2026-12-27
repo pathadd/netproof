@@ -56,17 +56,17 @@ The macOS implementation lives in [`macos/`](macos/README.md).
 cd macos
 swift build -c release
 swift test
-scripts/build.sh
-scripts/build-gui-app.sh
+bash scripts/build.sh
+bash scripts/build-gui-app.sh
 ```
 
 The GUI requires the root helper:
 
 ```sh
-sudo scripts/install-helper.sh
+sudo bash scripts/install-helper.sh
 open dist/NetProof.app
 # remove it when finished
-sudo scripts/uninstall-helper.sh
+sudo bash scripts/uninstall-helper.sh
 ```
 
 The CLI must run as root; non-root invocations fail with a clear error and there is no unprivileged fallback:
