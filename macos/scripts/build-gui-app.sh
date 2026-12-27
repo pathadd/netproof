@@ -56,4 +56,4 @@ else
 fi
 
 echo "GUI app bundle: $APP"
-echo "The GUI requires the root helper: sudo $ROOT/scripts/install-helper.sh"
+echo "The GUI requires the root helper: sudo bash $ROOT/scripts/install-helper.sh"

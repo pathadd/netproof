@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ "$(id -u)" -ne 0 ]]; then
-    echo "install-helper.sh must run as root: sudo scripts/install-helper.sh" >&2
+    echo "install-helper.sh must run as root: sudo bash scripts/install-helper.sh" >&2
     exit 1
 fi
 
@@ -13,7 +13,7 @@ LABEL="com.netproof.helper"
 PLIST="/Library/LaunchDaemons/$LABEL.plist"
 
 if [[ ! -x "$CLI" || ! -x "$HELPER" ]]; then
-    echo "Release binaries not found. Run scripts/build.sh first (as your normal user)." >&2
+    echo "Release binaries not found. Run bash scripts/build.sh first (as your normal user)." >&2
     exit 1
 fi
 

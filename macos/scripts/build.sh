@@ -14,5 +14,5 @@ echo "  $ROOT/.build/release/NetProofGUI"
 echo
 echo "Next steps:"
 echo "  CLI:            sudo $ROOT/.build/release/netproof list"
-echo "  GUI app bundle: $ROOT/scripts/build-gui-app.sh"
-echo "  Root helper:    sudo $ROOT/scripts/install-helper.sh"
+echo "  GUI app bundle: bash $ROOT/scripts/build-gui-app.sh"
+echo "  Root helper:    sudo bash $ROOT/scripts/install-helper.sh"

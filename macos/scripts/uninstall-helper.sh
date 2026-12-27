@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ "$(id -u)" -ne 0 ]]; then
-    echo "uninstall-helper.sh must run as root: sudo scripts/uninstall-helper.sh" >&2
+    echo "uninstall-helper.sh must run as root: sudo bash scripts/uninstall-helper.sh" >&2
     exit 1
 fi
 
