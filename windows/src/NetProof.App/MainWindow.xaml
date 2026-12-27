@@ -64,7 +64,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="1. Select a process tree" FontSize="14" FontWeight="SemiBold" />
-                            <TextBlock Text="Visible applications, or all processes when enabled."
+                            <TextBlock Text="Live list: closed processes disappear; new processes become selectable."
                                        FontSize="11" Foreground="{StaticResource MutedInk}" Margin="0,2,0,0" />
                             <CheckBox x:Name="ShowBackgroundCheckBox" Content="Show background processes / services"
                                       FontSize="10" Foreground="{StaticResource MutedInk}" Margin="0,4,0,0"
