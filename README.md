@@ -22,9 +22,11 @@ NetProof produces local, independently reviewable evidence about the external an
 
 ## Windows: download and run
 
-1. Download `NetProof-net48-0.5.4-win-x64.zip` from the repository's **Releases** page.
-2. Verify SHA-256: `85f884f4634ee9d6494d3643a2fb0a76a011e8eae47d9b1b83d0f9f61395fc68`.
+1. Download `NetProof-net48-0.5.5-win-x64.zip` from the repository's **Releases** page.
+2. Verify SHA-256: `22197713402CCC3617303C11DCD556A0C778D926531084B1FDAEEFD49FA7E202`.
 3. Extract the ZIP and run `NetProof.exe`.
+
+Version 0.5.5 refreshes the process list automatically every 3 seconds: closed processes disappear, newly started processes become selectable without restarting NetProof, and the current selection is preserved while that process is still running.
 
 Requirements:
 
