@@ -36,7 +36,9 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<VisibleApplication> _targets = [];
     private readonly ObservableCollection<EventRow> _events = [];
     private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _targetRefreshTimer;
     private readonly bool _isElevated;
+    private bool _targetRefreshInitialized;
     private MonitoringSession? _session;
     private MonitoringSession? _uiSession;
     private MonitoringReport? _lastReport;
@@ -52,6 +54,8 @@ public partial class MainWindow : Window
         _isElevated = MonitoringSession.IsProcessElevated;
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _timer.Tick += TimerTick;
+        _targetRefreshTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
+        _targetRefreshTimer.Tick += (_, _) => RefreshTargets(live: true);
         Loaded += MainWindowLoaded;
         UpdateEventsChrome();
         UpdateUiState();
@@ -60,6 +64,7 @@ public partial class MainWindow : Window
     private void MainWindowLoaded(object sender, RoutedEventArgs e)
     {
         RefreshTargets();
+        _targetRefreshTimer.Start();
         if (!_isElevated)
         {
             SetHeaderStatus("ADMIN REQUIRED", "#451A03", "#B45309", "#FBBF24", "#FEF3C7");
@@ -88,36 +93,69 @@ public partial class MainWindow : Window
         if (IsLoaded && !_isMonitoring) UpdateSelectionSummary();
     }
 
-    private void RefreshTargets()
+    private void RefreshTargets(bool live = false)
     {
-        if (_isMonitoring) return;
+        if (_isMonitoring && !live) return;
         try
         {
-            var previousPid = _selectedTarget?.ProcessId;
+            var previous = _selectedTarget;
             var source = ShowBackgroundCheckBox.IsChecked == true
                 ? Win32ProcessTable.GetAllApplications()
                 : Win32ProcessTable.GetVisibleApplications();
-            var apps = source
+            var desired = source
                 .Where(item => item.ProcessId != Process.GetCurrentProcess().Id)
                 .ToArray();
-            _targets.Clear();
-            foreach (var app in apps) _targets.Add(app);
+            var freshByPid = desired.ToDictionary(item => item.ProcessId);
 
-            var restore = previousPid is { } pid ? _targets.FirstOrDefault(item => item.ProcessId == pid) : null;
-            TargetList.SelectedItem = restore ?? _targets.FirstOrDefault();
+            // Remove closed processes and entries whose PID was reused by a different executable.
+            for (var index = _targets.Count - 1; index >= 0; index--)
+            {
+                var current = _targets[index];
+                if (!freshByPid.TryGetValue(current.ProcessId, out var fresh) || !SameTargetIdentity(current, fresh))
+                    _targets.RemoveAt(index);
+            }
+
+            // Update existing rows in place and append newly started processes as selectable entries.
+            foreach (var fresh in desired)
+            {
+                var index = -1;
+                for (var i = 0; i < _targets.Count; i++)
+                {
+                    if (_targets[i].ProcessId == fresh.ProcessId) { index = i; break; }
+                }
+                if (index < 0) _targets.Add(fresh);
+                else if (!_targets[index].Equals(fresh)) _targets[index] = fresh;
+            }
+
+            if (previous is not null)
+            {
+                var restore = _targets.FirstOrDefault(item => SameTargetIdentity(previous, item));
+                if (!ReferenceEquals(TargetList.SelectedItem, restore)) TargetList.SelectedItem = restore;
+            }
+            else if (!_targetRefreshInitialized && _targets.Count > 0)
+            {
+                TargetList.SelectedItem = _targets[0];
+            }
+            _targetRefreshInitialized = true;
+
             if (TargetList.SelectedItem is null)
             {
                 _selectedTarget = null;
                 SelectionSummaryText.Text = ShowBackgroundCheckBox.IsChecked == true
-                    ? "No matching processes found. Open the target application or service, then refresh."
-                    : "No visible application windows found. Open the target application, then refresh.";
+                    ? "No matching processes found. New processes will appear automatically."
+                    : "No visible application windows found. New applications will appear automatically.";
             }
         }
         catch (Exception ex) when (ex is InvalidOperationException or Win32Exception or UnauthorizedAccessException)
         {
-            SetBanner("Could not enumerate running processes: " + ex.Message, BannerTone.Error);
+            if (!live) SetBanner("Could not enumerate running processes: " + ex.Message, BannerTone.Error);
         }
     }
+
+    private static bool SameTargetIdentity(VisibleApplication left, VisibleApplication right) =>
+        left.ProcessId == right.ProcessId &&
+        string.Equals(left.ProcessName, right.ProcessName, StringComparison.OrdinalIgnoreCase) &&
+        string.Equals(left.ExecutablePath ?? "", right.ExecutablePath ?? "", StringComparison.OrdinalIgnoreCase);
 
     private void TargetSelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
@@ -236,8 +274,8 @@ public partial class MainWindow : Window
         }
         catch (ProcessNotFoundException)
         {
-            SetBanner("The selected process is no longer running. Refresh the list and choose again.", BannerTone.Error);
-            RefreshTargets();
+            SetBanner("The selected process is no longer running. Choose another running process.", BannerTone.Error);
+            RefreshTargets(live: true);
         }
         catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException or Win32Exception or System.Security.SecurityException)
         {
@@ -514,6 +552,7 @@ public partial class MainWindow : Window
     private void WindowClosing(object? sender, CancelEventArgs e)
     {
         _timer.Stop();
+        _targetRefreshTimer.Stop();
         if (_isStopping) return;
         try { _session?.Dispose(); }
         catch { /* Closing must still complete if ETW teardown reports an error. */ }
