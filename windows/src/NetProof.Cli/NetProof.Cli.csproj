@@ -4,7 +4,6 @@
     <TargetFramework>net48</TargetFramework>
     <RootNamespace>NetProof.Cli</RootNamespace>
     <AssemblyName>netproof-cli</AssemblyName>
-    <Version>0.5.4</Version>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\NetProof.Core\NetProof.Core.csproj" />
