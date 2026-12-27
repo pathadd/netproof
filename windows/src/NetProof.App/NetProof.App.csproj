@@ -6,7 +6,6 @@
     <RootNamespace>NetProof.App</RootNamespace>
     <AssemblyName>NetProof</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.5.4</Version>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\NetProof.Core\NetProof.Core.csproj" />
